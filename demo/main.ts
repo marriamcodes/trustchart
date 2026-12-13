@@ -15,9 +15,6 @@ let source: 'mock' | 'live' = 'mock';
 let tf = 60;
 let dark = matchMedia('(prefers-color-scheme: dark)').matches;
 let bootId = 0;
-// On a static host (GitHub Pages) there is no proxy, so live Twelve Data mode can't work:
-// the API key must never be shipped to the browser. Say so instead of failing.
-const STATIC_HOST = location.hostname.endsWith('github.io');
 let seamTimer: ReturnType<typeof setTimeout> | undefined;
 
 // ---- summary strip (price, 24h change and range, volatility, session, timezone)
@@ -169,15 +166,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-tf]').forEach((b) => {
 });
 $('source').addEventListener('change', (e) => {
   source = (e.target as HTMLSelectElement).value as 'mock' | 'live';
-  if (STATIC_HOST) {
-  const opt = document.querySelector<HTMLOptionElement>('#source option[value="live"]');
-  if (opt) {
-    opt.disabled = true;
-    opt.textContent = 'Twelve Data live (run locally: npm start)';
-  }
-  log('Hosted demo: mock feed only. Live Twelve Data needs the local proxy so the API key never reaches the browser.');
-}
-boot();
+  boot();
 });
 $('symbol').addEventListener('change', () => boot());
 $('cone').addEventListener('change', (e) => chart?.setOptions({ showCone: (e.target as HTMLInputElement).checked }));
@@ -236,12 +225,4 @@ $('destroy').addEventListener('click', () => {
 });
 $('restart').addEventListener('click', () => boot());
 
-if (STATIC_HOST) {
-  const opt = document.querySelector<HTMLOptionElement>('#source option[value="live"]');
-  if (opt) {
-    opt.disabled = true;
-    opt.textContent = 'Twelve Data live (run locally: npm start)';
-  }
-  log('Hosted demo: mock feed only. Live Twelve Data needs the local proxy so the API key never reaches the browser.');
-}
 boot();
