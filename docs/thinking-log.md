@@ -2,8 +2,6 @@
 
 *My product reasoning for the Twelve Data hackathon: the decisions and trade-offs are mine. I drafted and structured this document with AI assistance from my notes (the full AI transcripts are submitted separately).*
 
-> **Before submitting:** replace every `[YOUR …]` part with something true, or delete it. Don't keep any experience that didn't happen to you.
-
 ---
 
 ## 1. Who is this for?
@@ -17,11 +15,11 @@ I framed it around a trader in Dubai:
 
 ## 2. What I bring from using Zerodha Kite
 
-[YOUR experience: how long you've used Kite and for what, in one line.]
+I invested through Zerodha when I lived in India. I'm not a stock expert, and Zerodha's guides helped me most when I compared stocks and decided when to enter.
 
 What Kite gets right is calm: a minimal interface, keyboard shortcuts, and no gamification. Zerodha also uses nudges to protect users; after it added warnings before risky penny-stock trades, penny-stock trading on Kite reportedly fell by more than half. Kite licenses its charts (ChartIQ and TradingView), so its edge is philosophy, not charting.
 
-What I wanted to improve, from my own use: [YOUR real frustrations, or delete this line. Only keep what actually happened to you.]
+What I wanted from a chart, as a non-expert, came down to four questions: is this price fresh, can I trust what I'm seeing, how risky is it right now, and where could it reasonably go? Charts show price, but they don't answer those questions.
 
 Zerodha's own support pages also answer questions like "why do charts of the same timeframe look different across platforms?", and Kite users have asked in Zerodha's blog comments for a countdown to candle close. Both shaped what I built.
 
@@ -84,4 +82,4 @@ In about 25 minutes of real Twelve Data streaming for BTC/USD, the chart dropped
 
 ## 9. What I learned
 
-[YOUR reflection in 2–3 sentences, in your own words.]
+I came into this hackathon as a data analyst, not a frontend engineer, and I built it with AI as my pair programmer. What I learned is that in fintech, being honest about the data is a feature, not a disclaimer: showing a gap, a reconnect or a range builds more trust than a chart that looks perfect. And the hardest part of a live chart isn't drawing candles; it's deciding what to do when the data misbehaves.

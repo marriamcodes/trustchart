@@ -16,6 +16,28 @@ A small, framework-free candlestick chart library for live market data, built fo
 - **Keyboard shortcuts** (click the chart first): ← → pan · + − zoom · 1–4 timeframe · L live · C cone · T trust panel · Esc clear
 - 27 KB minified, zero runtime dependencies, canvas rendering
 
+## Why I built this
+
+I invested through Zerodha when I lived in India. I'm not a stock expert, and Zerodha's guides helped me a lot when I compared stocks and decided when to enter. Looking at a chart, I kept asking four simple questions:
+
+- **Is this price fresh?** Is the chart live, or is it showing something stale?
+- **Can I trust what I'm seeing?** Did data go missing, or did the connection drop and quietly fill in the gaps?
+- **How risky is it right now?** Is the market calm, or moving more than usual?
+- **Where could it reasonably go?** Not a prediction, just a sense of the realistic range.
+
+Most charts answer none of these. They show price and assume the data is perfect. I spent four years in data analytics (ZS, Blue Matter, Precision AQ), checking data quality for clients every month, and I learned that the most dangerous data is bad data that looks fine. So I built the chart I wanted as an investor:
+
+| What I looked for | How TrustChart answers it |
+| --- | --- |
+| Is this price fresh? | "Live · last tick 2s ago" in the trust panel, a "Stale" warning after 10 seconds without data, and a countdown to the candle close |
+| Can I trust it? | Missing minutes are hatched and labelled, never invented; reconnects are marked; repeated, late and bad ticks are counted; "in view: 99.4% complete" |
+| How risky is it now? | A plain-language volatility badge: Calm, Normal or Elevated compared with the last 24 hours |
+| Where could it go? | An uncertainty cone from 500 Monte Carlo simulations, clearly labelled "not a forecast" |
+| How did a stretch of time go? | Shift+drag for return, biggest drop (max drawdown) and volatility over any range |
+| Comparing stocks | Not built yet: a % comparison overlay (for example BTC vs ETH) is my next step |
+
+Like Zerodha's guides, the chart explains itself: every signal has a one-line meaning on the page, so you don't need a manual.
+
 ## Try it
 
 - **Live demo (real Twelve Data stream):** https://trustchart.onrender.com. Free hosting: if it has been idle it takes about a minute to wake up.
