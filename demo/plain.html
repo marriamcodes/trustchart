@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TrustChart · plain JavaScript example</title>
+</head>
+<body style="margin:0;font-family:sans-serif">
+<!-- Proof of "no framework lock-in": one script tag, five method calls. -->
+<div id="chart" style="height:400px"></div>
+<script src="/dist/trustchart.js"></script>
+<script>
+  const chart = TrustChart.createChart(document.getElementById('chart'), { symbol: 'DEMO' });
+
+  // History: 300 one-minute candles
+  const now = Math.floor(Date.now() / 60000) * 60;
+  let price = 100;
+  const history = [];
+  for (let i = 300; i > 0; i--) {
+    const open = price;
+    price *= 1 + (Math.random() - 0.5) * 0.004;
+    history.push({ time: now - i * 60, open, high: Math.max(open, price) * 1.001, low: Math.min(open, price) * 0.999, close: price });
+  }
+  chart.setHistory(history);
+  chart.setFeedStatus('live');
+
+  // Live updates: one tick per second
+  const timer = setInterval(() => {
+    price *= 1 + (Math.random() - 0.5) * 0.001;
+    chart.pushTick({ symbol: 'DEMO', price, timestamp: Math.floor(Date.now() / 1000) });
+  }, 1000);
+
+  // Clean-up: stop your own timer, then destroy the chart
+  window.addEventListener('pagehide', () => { clearInterval(timer); chart.destroy(); });
+</script>
+</body>
+</html>

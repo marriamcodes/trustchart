@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>TrustChart · Twelve Data hackathon</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1f2933; --muted:#6b7785; --line:#e4e7eb; --accent:#2563eb; }
+  body.dark { --bg:#0b0f13; --card:#0f1419; --text:#e6e9ed; --muted:#8a96a3; --line:#2a333d; --accent:#60a5fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:12px 16px; }
+  h1 { font-size:16px; margin:0 8px 0 0; }
+  h1 small { color:var(--muted); font-weight:400; }
+  .group { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  button, select, input[type=text] { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 10px; }
+  button { cursor:pointer; }
+  button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  input[type=text] { width:96px; }
+  label { color:var(--muted); display:flex; gap:4px; align-items:center; }
+  #status { padding:3px 10px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+  #status[data-kind=ok] { color:#16a34a; } #status[data-kind=bad] { color:#dc2626; } #status[data-kind=warn] { color:#d97706; } #status[data-kind=muted] { color:var(--muted); }
+  main { padding:0 16px 16px; }
+  .strip { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; padding:2px 16px 12px; }
+  .strip .sym { font-weight:600; }
+  .strip .px { font-size:22px; font-weight:700; font-variant-numeric: tabular-nums; }
+  .strip .chg.up { color:#16a34a; } .strip .chg.down { color:#dc2626; }
+  .strip .muted { color:var(--muted); font-size:13px; font-variant-numeric: tabular-nums; }
+  .badge { font-size:12px; padding:2px 9px; border-radius:999px; border:1px solid var(--line); cursor:help; }
+  .badge.Calm { color:#2563eb; border-color:rgba(37,99,235,.35); }
+  .badge.Normal { color:#16a34a; border-color:rgba(22,163,74,.35); }
+  .badge.Elevated { color:#d97706; border-color:rgba(217,119,6,.45); background:rgba(217,119,6,.08); }
+  .chip { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 9px; }
+  #chart { height:min(60vh, 560px); min-height:300px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .hint { color:var(--muted); font-size:12px; margin:8px 2px; }
+  .panel { display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .card h2 { font-size:13px; margin:0 0 8px; }
+  .legend { margin-top:12px; } .legend summary { cursor:pointer; }
+  .legend dl { display:grid; grid-template-columns: 170px 1fr; gap:6px 14px; margin:0; font-size:13px; }
+  .legend dt { font-weight:600; display:flex; align-items:center; gap:8px; }
+  .legend dd { margin:0; color:var(--muted); }
+  .sw { display:inline-block; width:18px; height:12px; border-radius:2px; flex:none; }
+  .sw.gap { background: repeating-linear-gradient(135deg, rgba(217,119,6,.45) 0 2px, transparent 2px 6px); }
+  .sw.rec { border-left:2px dashed #7c3aed; width:10px; height:14px; border-radius:0; }
+  .sw.back { background:#16a34a; opacity:.45; }
+  .sw.cone { background: linear-gradient(90deg, rgba(37,99,235,.35), rgba(37,99,235,.12)); }
+  .sw.price { border-top:2px dotted #dc2626; height:0; margin-top:2px; }
+  .sw.count { background:#16a34a; color:#fff; font-size:9px; width:auto; height:auto; padding:1px 3px; }
+  .sw.dot { width:10px; height:10px; border-radius:50%; background:#16a34a; }
+  @media (max-width: 720px) { .legend dl { grid-template-columns: 1fr; } .legend dd { margin-bottom:6px; } }
+  #log { list-style:none; margin:0; padding:0; font:12px ui-monospace, Menlo, monospace; color:var(--muted); }
+  #log li { padding:2px 0; border-bottom:1px dashed var(--line); }
+  body.live .mock-only { opacity:.45; }
+  @media (max-width: 720px) { .panel { grid-template-columns:1fr; } header { padding:10px; } main { padding:0 10px 10px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>TrustChart <small>· live candles you can trust</small></h1>
+  <div class="group">
+    <select id="source" aria-label="Data source" title="Mock feed: simulated prices with fault buttons for testing. Twelve Data live: real prices from Twelve Data.">
+      <option value="mock">Mock feed (fault testing)</option>
+      <option value="live">Twelve Data live</option>
+    </select>
+    <input id="symbol" type="text" value="BTC/USD" aria-label="Symbol" title="Symbol to chart. Crypto (e.g. BTC/USD, ETH/USD) streams live on weekends." />
+  </div>
+  <div class="group" role="group" aria-label="Timeframe">
+    <button data-tf="1m" class="on" title="1-minute candles (key 1)">1m</button><button data-tf="5m" title="5-minute candles, built from the same 1-minute data (key 2)">5m</button><button data-tf="15m" title="15-minute candles (key 3)">15m</button><button data-tf="1h" title="1-hour candles (key 4)">1h</button>
+  </div>
+  <div class="group">
+    <label title="Show gaps, reconnects and the panel that counts repaired or rejected ticks (key T)"><input id="trust" type="checkbox" checked /> Data trust</label>
+    <label title="Show the range recent volatility suggests for the next 20 candles. Not a forecast (key C)"><input id="cone" type="checkbox" checked /> Uncertainty cone</label>
+    <button id="dark" title="Switch between light and dark theme">Dark</button>
+    <button id="latest" title="Jump back to the newest candle and follow it (key L, or double-click the chart)">Go live ⟶</button>
+  </div>
+  <span id="status" data-kind="muted">Starting…</span>
+</header>
+<div id="summary" class="strip" aria-live="polite"><span class="muted">Loading market summary…</span></div>
+<main>
+  <div id="chart"></div>
+  <p class="hint">Drag to pan · wheel or pinch to zoom · hover for details · <b>Shift+drag</b> (or long-press and drag on touch) to measure a range · double-click to return to live. Keys (click the chart first): ← → pan · + − zoom · 1–4 timeframe · L live · C cone · T trust panel.</p>
+  <div class="panel">
+    <div class="card mock-only">
+      <h2>Break it on purpose (mock feed)</h2>
+      <div class="group">
+        <button id="f-drop" title="Simulates losing the connection for 75 seconds. Watch: status turns red, then the missed minutes are backfilled and marked.">Drop connection</button>
+        <button id="f-dup" title="Re-sends the last price 5 times. Watch: the duplicate counter rises, candles do not change.">Send duplicates</button>
+        <button id="f-shuffle" title="Delivers the next 8 prices in reverse order. Watch: late fixed rises, candles end up identical to an ordered stream.">Shuffle order</button>
+        <button id="f-skip" title="The source has no data for 5 minutes. Watch: a hatched, labelled gap appears instead of invented candles.">Skip 5 minutes</button>
+        <button id="f-burst" title="50 prices arrive at once. Watch: the chart redraws once, with no flicker.">Burst 50 ticks</button>
+        <button id="f-bad" title="Sends a missing price, a negative price and the wrong symbol. Watch: all are rejected and counted as bad.">Bad ticks</button>
+      </div>
+      <h2 style="margin-top:12px">Lifecycle</h2>
+      <div class="group">
+        <button id="f-leak" title="Creates and destroys 100 charts, then checks nothing was left behind (memory, canvases, listeners).">Create + destroy ×100</button>
+        <button id="destroy" title="Calls chart.destroy(): removes every listener, timer, animation frame and canvas.">destroy()</button>
+        <button id="restart" title="Create a fresh chart and reload history.">Restart</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Event log</h2>
+      <ul id="log"></ul>
+    </div>
+  </div>
+  <details class="card legend">
+    <summary><b>How to read this chart</b> <span style="color:var(--muted)">· every signal, in plain words</span></summary>
+    <dl style="margin-top:10px">
+      <dt><span class="sw dot"></span>Data trust panel</dt>
+      <dd>Is the feed live, and how fresh is it? It counts every price received, repeats dropped, late prices put in the right place, and bad prices rejected. "Complete" is the share of candles in view that really have data.</dd>
+      <dt><span class="sw gap"></span>Hatched orange area</dt>
+      <dd>No price data arrived for these minutes. The chart shows the hole instead of inventing flat candles that would look real.</dd>
+      <dt><span class="sw rec"></span>Purple dashed line</dt>
+      <dd>The connection dropped and came back here. Missed minutes were refilled from Twelve Data's history.</dd>
+      <dt><span class="sw back"></span>Lighter candles</dt>
+      <dd>Filled in from history after a reconnect, not built from live prices. Same data, different source, so you can tell.</dd>
+      <dt><span class="sw cone"></span>Blue cone</dt>
+      <dd>Where price could plausibly move over the next 20 candles, based on recent volatility (500 simulations). Darker band: half of outcomes. Lighter: 9 in 10. It is not a forecast or advice.</dd>
+      <dt><span class="sw price"></span>Dotted line + price</dt>
+      <dd>The latest price. Green if the current candle is up, red if down.</dd>
+      <dt><span class="sw count">0:40</span>Countdown</dt>
+      <dd>Time left until the current candle closes and a new one starts.</dd>
+      <dt>Ticks / candle</dt>
+      <dd>How many live price updates built each candle. Shown because crypto prices from Twelve Data have no volume.</dd>
+      <dt>Summary strip</dt>
+      <dd>Latest price, change and high/low over the last 24 hours, and how jumpy the market is right now: Calm, Normal or Elevated compared with its own last 24 hours. It describes the market; it is not advice.</dd>
+      <dt>Hover a candle</dt>
+      <dd>Open, high, low, close, change, and where the candle came from: live prices, history, or a backfill.</dd>
+    </dl>
+  </details>
+</main>
+<script src="/dist/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "trustchart",
+  "version": "0.1.0",
+  "description": "A small, framework-free candlestick chart library with live Twelve Data streaming, a Data Trust Layer and an uncertainty cone.",
+  "main": "dist/trustchart.esm.js",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --sourcemap --outfile=dist/trustchart.esm.js && esbuild src/index.ts --bundle --format=iife --global-name=TrustChart --minify --sourcemap --outfile=dist/trustchart.js && esbuild demo/main.ts --bundle --sourcemap --outfile=dist/demo.js",
+    "start": "npm run build && node server/proxy.js",
+    "test": "esbuild test/core.test.ts --bundle --platform=node --outfile=dist/test/core.test.js --log-level=warning && node dist/test/core.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ws": "^8.23.2"
+  },
+  "private": true,
+  "license": "MIT"
+}
