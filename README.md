@@ -18,9 +18,13 @@ A small, framework-free candlestick chart library for live market data, built fo
 
 ## Try it
 
-**Hosted demo (mock feed, fault buttons, no install):** https://marriamcodes.github.io/trustchart/
+- **Live demo (real Twelve Data stream):** LIVE_URL_HERE. Free hosting: if it has been idle it takes about a minute to wake up.
+- **Static demo (mock feed and fault buttons, no server):** https://marriamcodes.github.io/trustchart/
 
-Live Twelve Data streaming runs locally only, on purpose: it needs the small proxy that holds the API key, and a key shipped to a public web page can be read by anyone.
+The key never reaches the browser. On the live deployment it is a server-side secret in the proxy, which only serves BTC/USD and ETH/USD, rate-limits history requests, and shares one Twelve Data connection between all viewers. The static demo has no server, so it runs the mock feed only.
+
+### Deploy your own live copy (Render, free)
+Click **New → Blueprint** on render.com, pick this repo (it reads `render.yaml`), and set `TWELVE_DATA_API_KEY` when asked.
 
 ## Run it
 

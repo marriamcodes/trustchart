@@ -19,6 +19,22 @@ const KEY = process.env.TWELVE_DATA_API_KEY || '';
 const ROOT = path.join(__dirname, '..');
 const TD_REST = 'https://api.twelvedata.com';
 const TD_WS = 'wss://ws.twelvedata.com/v1/quotes/price';
+// Public deployments: only these symbols may use the key, and history requests are rate-limited.
+const ALLOWED = new Set(
+  (process.env.ALLOWED_SYMBOLS || 'BTC/USD,ETH/USD').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean),
+);
+const HISTORY_PER_MIN = Number(process.env.HISTORY_PER_MIN || 20);
+const hits = new Map(); // ip -> timestamps of recent history requests
+function allowHistory(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < 60_000);
+  if (list.length >= HISTORY_PER_MIN) return false;
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear(); // bounded memory
+  return true;
+}
 
 if (!KEY) console.warn('[proxy] No TWELVE_DATA_API_KEY in .env: live mode disabled, mock feed still works.');
 
@@ -53,6 +69,8 @@ async function history(req, res) {
     res.end(JSON.stringify(body));
   };
   if (!KEY) return send(503, { message: 'No API key configured on the server (.env)' });
+  if (!ALLOWED.has(symbol.toUpperCase())) return send(400, { message: `Symbol not enabled on this server. Try: ${[...ALLOWED].join(', ')}` });
+  if (!allowHistory(req)) return send(429, { message: 'Too many history requests, wait a minute.' });
   const params = new URLSearchParams({ symbol, interval: '1min', timezone: 'UTC', order: 'asc', apikey: KEY });
   if (q.get('start')) params.set('start_date', tdDate(Number(q.get('start'))));
   params.set('outputsize', String(Math.min(5000, Number(q.get('outputsize') || 5000))));
@@ -177,6 +195,7 @@ function closeUpstream() {
 
 // ------------------------------------------------------------------ server
 const server = http.createServer((req, res) => {
+  if (req.url === '/healthz') return res.writeHead(200).end('ok');
   if (req.url.startsWith('/api/history')) return history(req, res);
   serveStatic(req, res);
 });
@@ -188,7 +207,12 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 wss.on('connection', (ws, req) => {
-  const symbol = new URL(req.url, 'http://x').searchParams.get('symbol') || 'BTC/USD';
+  const symbol = (new URL(req.url, 'http://x').searchParams.get('symbol') || 'BTC/USD').toUpperCase();
+  if (!ALLOWED.has(symbol)) {
+    ws.send(JSON.stringify({ type: 'status', status: 'offline', detail: `Symbol not enabled on this server. Try: ${[...ALLOWED].join(', ')}` }));
+    ws.close();
+    return;
+  }
   const client = { ws, symbol };
   clients.add(client);
   clearTimeout(idleTimer);

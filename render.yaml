@@ -1,0 +1,14 @@
+# One-click deploy on Render (free plan): the proxy serves the demo and holds the API key.
+services:
+  - type: web
+    name: trustchart
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/proxy.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: TWELVE_DATA_API_KEY
+        sync: false   # set it in the Render dashboard; never committed
+      - key: ALLOWED_SYMBOLS
+        value: BTC/USD,ETH/USD
