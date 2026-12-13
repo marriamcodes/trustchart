@@ -16,6 +16,12 @@ A small, framework-free candlestick chart library for live market data, built fo
 - **Keyboard shortcuts** (click the chart first): ← → pan · + − zoom · 1–4 timeframe · L live · C cone · T trust panel · Esc clear
 - 27 KB minified, zero runtime dependencies, canvas rendering
 
+## Try it
+
+**Hosted demo (mock feed, fault buttons, no install):** https://marriamcodes.github.io/trustchart/
+
+Live Twelve Data streaming runs locally only, on purpose: it needs the small proxy that holds the API key, and a key shipped to a public web page can be read by anyone.
+
 ## Run it
 
 ```bash
